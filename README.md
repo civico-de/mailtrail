@@ -39,6 +39,15 @@ Documentation: https://civico-de.github.io/mailtrail/
 - CiviMail bulk mailings. They never pass through `postEmailSend` and keep their own
   delivery log.
 
+## Related work
+
+[Message Template Blocker](https://lab.civicrm.org/extensions/msgtplblocker) can block
+selected CiviCRM template emails and optionally record an Email activity before sending.
+Mailtrail records contact emails after the mailer accepts them, including emails sent
+without a template. If you use both extensions, turn off activity recording under
+**Administer → Communications → Message Template Blocker** to avoid duplicate activities
+for the same template email.
+
 ## Retention
 
 mailtrail deletes nothing itself. `mailtrail.recorded` selects exactly its activities, so a
