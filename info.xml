@@ -16,8 +16,8 @@
     <url desc="Documentation">https://civico-de.github.io/mailtrail/</url>
     <url desc="Support">https://github.com/civico-de/mailtrail/issues</url>
   </urls>
-  <releaseDate>2026-11-14</releaseDate>
-  <version>0.3.0</version>
+  <releaseDate>2026-12-30</releaseDate>
+  <version>0.3.1</version>
   <develStage>alpha</develStage>
   <compatibility mode="semver">
     <ver>6.16</ver>
