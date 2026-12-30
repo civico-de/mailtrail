@@ -5,9 +5,19 @@ under 0.1.1.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
 ### Changed
 
 - The manual lives in `docs/handbook/`. CiviCRM shows it with handbook 0.5.0 or newer.
+
+### Fixed
+
+- Recipient lists accept quoted names and folded headers. Deleted activities no longer count toward reminder limits.
+
+### Security
+
+- Long subjects are shortened before recording an activity so that the full subject stays out of database truncation logs.
 
 ## [0.3.0] - 2026-11-14
 
@@ -51,7 +61,8 @@ under 0.1.1.
 - Releases are cut by the shared release workflow and published as a GitHub release with the
   extension archive and its checksum.
 
-[Unreleased]: https://github.com/civico-de/mailtrail/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/civico-de/mailtrail/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/civico-de/mailtrail/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/civico-de/mailtrail/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/civico-de/mailtrail/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/civico-de/mailtrail/compare/v0.1.1...v0.2.0
