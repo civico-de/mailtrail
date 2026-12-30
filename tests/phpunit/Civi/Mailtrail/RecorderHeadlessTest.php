@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \Civi\Mailtrail\Recorder
  * @covers \Civi\Mailtrail\Listener
  * @covers \Civi\Mailtrail\Recipient
+ * @covers \Civi\Mailtrail\MailParams
  */
 class RecorderHeadlessTest extends TestCase implements HeadlessInterface, TransactionalInterface {
 
@@ -217,6 +218,32 @@ class RecorderHeadlessTest extends TestCase implements HeadlessInterface, Transa
   private static function str(mixed $value): string {
     static::assertIsString($value);
     return $value;
+  }
+
+  public function testLongSubjectsKeepTheirMarkerUntilDeleted(): void {
+    $contactId = $this->contact('long@example.org');
+    $templateId = $this->template('Long', 'Body');
+    $id = Recorder::record([
+      'contactId' => $contactId,
+      'toEmail' => 'long@example.org',
+      'messageTemplateID' => $templateId,
+      'subject' => str_repeat('ä', 256),
+    ]);
+    static::assertSame(str_repeat('ä', 252) . '...', $this->activities($contactId)[0]['subject']);
+    $since = date('Y-m-d H:i:s', strtotime('-1 day'));
+    static::assertTrue(Recorder::sentSince($contactId, $templateId, $since));
+    \Civi\Api4\Activity::update(FALSE)->addWhere('id', '=', $id)->addValue('is_deleted', TRUE)->execute();
+    static::assertFalse(Recorder::sentSince($contactId, $templateId, $since));
+  }
+
+  public function testLongSubjectDoesNotSplitEncodedCharacters(): void {
+    $contactId = $this->contact('encoded@example.org');
+    Recorder::record([
+      'contactId' => $contactId,
+      'toEmail' => 'encoded@example.org',
+      'subject' => str_repeat('a', 250) . '<foo>',
+    ]);
+    static::assertSame(str_repeat('a', 250) . '...', $this->activities($contactId)[0]['subject']);
   }
 
 }

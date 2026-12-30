@@ -16,7 +16,8 @@ Documentation: https://civico-de.github.io/mailtrail/
 
 - Listens to `hook_civicrm_postEmailSend`, which core fires after the mailer accepted the
   message. Mails that failed to send are not recorded.
-- Creates one activity per mail: type Email, status Completed, `subject` from the mail,
+- Creates one activity per mail: type Email, status Completed, `subject` from the mail
+  (shortened to fit the 255-character field after encoding),
   `details` set to the text body, HTML-escaped with line breaks as `<br />` (HTML-only mails
   are converted to text first), the contact as target, and the logged-in user as source (or
   the contact, when sent by a job).
@@ -25,7 +26,7 @@ Documentation: https://civico-de.github.io/mailtrail/
   the workflow's default template for mails sent by workflow name), and stores a contribution id from the token context in `source_record_id`.
 - Provides `Recorder::sentSince($contactId, $templateId, $since)` in the class
   `\Civi\Mailtrail\Recorder` for senders that must not remind too often. The activity log
-  is the marker, so no separate bookkeeping is needed.
+  is the marker. Deleted activities do not count.
 
 ## What it skips
 

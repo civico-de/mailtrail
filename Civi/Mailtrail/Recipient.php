@@ -30,13 +30,26 @@ final class Recipient {
    * @return list<string>
    */
   public static function mailboxes(string $addressList): array {
+    if (trim($addressList) === '') {
+      return [];
+    }
+    // The empty default domain prevents local names becoming addresses.
+    // Parse only. PEAR's RFC 822 validator rejects UTF-8 display names.
+    $parsed = (new \Mail_RFC822())->parseAddressList($addressList, '', FALSE, FALSE);
+    if (!is_array($parsed)) {
+      return [];
+    }
     $addresses = [];
-    foreach (explode(',', $addressList) as $part) {
-      $address = preg_match('/<([^<>]+)>/', $part, $match) === 1 ? $match[1] : $part;
-      $address = trim($address, " \t\"'");
-      if (str_contains($address, '@')) {
-        $addresses[] = $address;
+    foreach ($parsed as $mailbox) {
+      if (
+        !is_object($mailbox)
+        || !is_string($mailbox->mailbox ?? NULL)
+        || !is_string($mailbox->host ?? NULL)
+        || $mailbox->host === ''
+      ) {
+        continue;
       }
+      $addresses[] = $mailbox->mailbox . '@' . $mailbox->host;
     }
     return $addresses;
   }

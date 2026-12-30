@@ -43,7 +43,7 @@ class Recorder {
     $create = \Civi\Api4\Activity::create(checkPermissions: FALSE)
       ->addValue('activity_type_id:name', 'Email')
       ->addValue('status_id:name', 'Completed')
-      ->addValue('subject', $mail->string('subject'))
+      ->addValue('subject', $mail->activitySubject())
       ->addValue('details', nl2br(htmlspecialchars(self::plainText($mail))))
       ->addValue('source_contact_id', \CRM_Core_Session::getLoggedInContactID() ?: $contactId)
       ->addValue('target_contact_id', [$contactId])
@@ -61,6 +61,7 @@ class Recorder {
   public static function sentSince(int $contactId, int $templateId, string $since): bool {
     return \Civi\Api4\Activity::get(checkPermissions: FALSE)
       ->addWhere('activity_type_id:name', '=', 'Email')
+      ->addWhere('is_deleted', '=', FALSE)
       ->addWhere('mailtrail.template_id', '=', $templateId)
       ->addWhere('target_contact_id', 'CONTAINS', $contactId)
       ->addWhere('activity_date_time', '>=', $since)
